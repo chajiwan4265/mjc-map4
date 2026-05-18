@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>명지전문대 맛집 지도</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--pr:#2c5f8a;--bg:#f4f6f9;--bd:#dde3ec}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:#2c3e50;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#1a3a6b,#2e6da4);color:#fff;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:10}
+header h1{font-size:1rem}
+.sub{font-size:.66rem;opacity:.8;margin-top:2px}
+.hbts{display:flex;gap:6px;align-items:center}
+.hbt{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:5px 10px;font-size:.73rem;cursor:pointer;white-space:nowrap}
+.hbt.admin-on{background:rgba(231,76,60,.4);border-color:rgba(231,76,60,.7)}
+#abar{display:none;background:#2c3e50;color:#fff;padding:6px 10px;gap:5px;align-items:center;flex-shrink:0;overflow-x:auto;z-index:10}
+#abar.show{display:flex}
+#abar button{flex-shrink:0;padding:5px 10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:6px;cursor:pointer;font-size:.72rem;white-space:nowrap}
+#abar button:hover{background:rgba(255,255,255,.15)}
+#abar .dng{border-color:rgba(231,76,60,.5);color:#ff9090}
+.main{display:flex;flex:1;min-height:0;overflow:hidden}
+#map{flex:1;min-width:0;min-height:0;height:100%;z-index:1}
+.sidebar{width:290px;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--bd);overflow:hidden;flex-shrink:0;height:100%}
+@media(max-width:660px){.main{flex-direction:column}#map{flex:none;height:50vh;width:100%}.sidebar{width:100%;flex:1;border-left:none;border-top:2px solid var(--bd)}}
+.sh{padding:9px 11px;background:#f8fafc;border-bottom:1px solid var(--bd);flex-shrink:0}
+.tbadge{display:inline-block;background:var(--pr);color:#fff;border-radius:20px;padding:2px 10px;font-size:.73rem;margin-bottom:5px}
+.cscroll{display:flex;gap:5px;overflow-x:auto;padding:2px 0}
+.cscroll::-webkit-scrollbar{height:3px}.cscroll::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+.cbtn{flex-shrink:0;padding:4px 9px;border:1.5px solid var(--bd);background:#fff;border-radius:20px;font-size:.7rem;cursor:pointer;white-space:nowrap}
+.cbtn.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.sbox{padding:7px 11px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.sbox input{width:100%;padding:7px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:.8rem;outline:none;font-family:inherit}
+.sbox input:focus{border-color:var(--pr)}
+.slist{flex:1;overflow-y:auto;padding:5px;min-height:0}
+.sc{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:9px 10px;margin-bottom:5px;cursor:pointer}
+.sc:hover,.sc.sel{border-color:var(--pr);box-shadow:0 2px 8px rgba(44,95,138,.15)}
+.sc.sel{background:#eef4fb}
+.sn{font-weight:700;font-size:.83rem;margin-bottom:3px}
+.sm{font-size:.7rem;color:#666;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.ctag{border-radius:10px;padding:2px 7px;font-size:.66rem;font-weight:700;color:#fff}
+.sa{font-size:.66rem;color:#888;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars{color:#f39c12;font-size:.78rem}
+.nores{text-align:center;color:#999;padding:28px 14px;font-size:.85rem}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.ov{align-items:center}}
+.ov.open{display:flex}
+.pb{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:480px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
+@media(min-width:700px){.pb{border-radius:14px;max-height:86vh}}
+.ph{padding:13px 17px;background:linear-gradient(135deg,#1a3a6b,#2e6da4);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.ph h3{font-size:.92rem}
+.pclose{background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer}
+.pbd{padding:16px;overflow-y:auto;flex:1}
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:.78rem;font-weight:600;margin-bottom:4px}
+.fg input,.fg textarea,.fg select{width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:.83rem;font-family:inherit;outline:none}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--pr)}
+.fg textarea{resize:vertical;min-height:72px}
+.cc{font-size:.68rem;color:#999;text-align:right;margin-top:2px}
+.si{display:flex;gap:2px;flex-direction:row-reverse;justify-content:flex-end}
+.si input{display:none}
+.si label{font-size:1.9rem;color:#ddd;cursor:pointer}
+.si input:checked~label,.si label:hover,.si label:hover~label{color:#f39c12}
+.btn{padding:10px 16px;border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:700}
+.btp{background:var(--pr);color:#fff}
+.ri{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:6px}
+.ri .rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ri .rn{font-weight:600;font-size:.82rem}.ri .rd{font-size:.68rem;color:#999}
+.ri .rt{font-size:.8rem;color:#444;line-height:1.55}
+.rai{border:1px solid var(--bd);border-radius:8px;padding:9px;margin-bottom:6px}
+.rai.hid{opacity:.4;background:#fafafa}
+.ract{display:flex;gap:4px;margin-top:6px}
+.ract button{padding:4px 9px;border:none;border-radius:5px;cursor:pointer;font-size:.7rem;font-weight:700}
+.hb{background:#f39c12;color:#fff}.hb.un{background:#27ae60}
+.db{background:#e74c3c;color:#fff}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.sc2{background:#f8fafc;border:1px solid var(--bd);border-radius:8px;padding:9px;text-align:center}
+.sc2 .num{font-size:1.4rem;font-weight:800;color:var(--pr)}
+.sc2 .lbl{font-size:.7rem;color:#888;margin-top:1px}
+.lov{position:fixed;inset:0;background:linear-gradient(135deg,#1a3a6b,#2e6da4);display:none;align-items:center;justify-content:center;z-index:9999}
+.lov.show{display:flex}
+.lbox{background:#fff;border-radius:16px;padding:32px;width:310px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.lbox h2{color:#1a3a6b;margin-bottom:5px;font-size:1.2rem}
+.lbox p{color:#888;font-size:.8rem;margin-bottom:16px}
+.lbox input{width:100%;padding:9px 12px;border:1.5px solid #dde;border-radius:8px;font-size:.87rem;margin-bottom:7px;outline:none;font-family:inherit}
+.lerr{color:#e74c3c;font-size:.76rem;margin-bottom:5px;display:none}
+.lerr.show{display:block}
+.fab{position:fixed;bottom:18px;right:14px;background:var(--pr);color:#fff;border:none;border-radius:50px;padding:12px 18px;font-size:.85rem;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(44,95,138,.45);z-index:100;display:flex;align-items:center;gap:5px}
+@media(min-width:700px){.fab{right:304px;bottom:20px}}
+.csi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;margin-bottom:8px;background:#fff}
+.cpv{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.cif{flex:1;min-width:0}
+.cin{font-weight:700;font-size:.88rem;margin-bottom:2px}
+.cim{font-size:.7rem;color:#999}
+.cdb{background:#fff0f0;border:1.5px solid #ffcccc;color:#e74c3c;border-radius:7px;padding:5px 9px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .15s}
+.cdb:hover:not(:disabled){background:#ffd5d5}
+.cdb:disabled{opacity:.35;cursor:not-allowed;background:#f5f5f5;border-color:#ddd;color:#aaa}
+.acf{border:2px dashed #aac4e0;border-radius:12px;padding:14px;background:#f0f7ff;margin-bottom:10px}
+.acft{font-size:.85rem;font-weight:700;color:#1a3a6b;margin-bottom:12px}
+.acr{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.acr .fg{flex:1;min-width:80px;margin-bottom:0}
+.acr .fg input{font-size:.8rem;padding:7px 9px}
+.ccb{background:#e8f4fd;color:#2c5f8a;border-radius:20px;padding:2px 9px;font-size:.72rem;font-weight:700;border:1px solid #b8d9f5}
+.sdv{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
+.sdv span{font-size:.78rem;font-weight:700;color:#555;white-space:nowrap}
+.sdv::before,.sdv::after{content:"";flex:1;height:1px;background:#e0e7ef}
+.wb{background:#fff8e8;border:1px solid #f0c060;border-radius:7px;padding:6px 10px;font-size:.75rem;color:#8a6000;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+</style>
+</head>
+<body>
+
+<div id="lov" class="lov">
+  <div class="lbox">
+    <div style="font-size:2rem;margin-bottom:5px">🔐</div>
+    <h2>관리자 로그인</h2>
+    <p>명지전문대 맛집 지도 관리자 전용</p>
+    <input type="text" id="lid" placeholder="아이디" onkeydown="if(event.key==='Enter')doLogin()">
+    <input type="password" id="lpw" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="lerr" id="lerr">아이디 또는 비밀번호가 틀렸습니다.</div>
+    <button class="btn btp" style="width:100%;padding:11px;margin-top:2px" onclick="doLogin()">로그인</button>
+    <button style="margin-top:8px;background:none;border:none;color:#aaa;font-size:.78rem;cursor:pointer" onclick="cancelLogin()">취소</button>
+  </div>
+</div>
+
+<header>
+  <div><h1>🍽️ 명지전문대 맛집 지도</h1><div class="sub">서대문구 홍은동 · 홍제동 · 은평구 일대</div></div>
+  <div class="hbts">
+    <button class="hbt" onclick="openAllRv()">📋 리뷰</button>
+    <button class="hbt" onclick="openRvPopup()">✏️ 작성</button>
+    <button class="hbt" id="atoggle" onclick="toggleAdmin()">🔐 관리자</button>
+  </div>
+</header>
+
+<div id="abar">
+  <button onclick="openMgmt()">📋 리뷰 관리</button>
+  <button onclick="openStats()">📊 통계</button>
+  <button onclick="openCatSettings()">⚙️ 카테고리 설정</button>
+  <button onclick="exportCSV()">📥 CSV</button>
+  <button class="dng" onclick="delHidden()">🗑 숨김삭제</button>
+  <button class="dng" onclick="delAll()">⚠️ 전체삭제</button>
+  <button style="margin-left:auto" onclick="doLogout()">🚪 로그아웃</button>
+</div>
+
+<div class="main">
+  <div id="map"></div>
+  <div class="sidebar">
+    <div class="sh"><div id="tcnt" class="tbadge">총 163개</div><div id="cscroll" class="cscroll"></div></div>
+    <div class="sbox"><input type="text" placeholder="🔍 가게명, 주소, 카테고리..." oninput="onSearch(this.value)"></div>
+    <div id="slist" class="slist"></div>
+  </div>
+</div>
+
+<!-- 리뷰 작성 팝업 -->
+<div id="rv-popup" class="ov" onclick="if(event.target===this)closeRvPopup()">
+  <div class="pb">
+    <div class="ph"><h3>✏️ 리뷰 작성</h3><button class="pclose" onclick="closeRvPopup()">✕</button></div>
+    <div class="pbd">
+      <div class="fg"><label>🏪 가게 선택</label><select id="rv-sel"><option value="">-- 선택하세요 --</option><option value="1">명지전문대사회관 까페</option><option value="2">카페ING 명지전문대학교 예체능관점</option><option value="3">블루포트 명지전문대학점</option><option value="4">컴포즈커피 명지전문대점</option><option value="5">파리바게뜨 충암점</option><option value="6">메가MGC커피 명지전문대점</option><option value="7">던킨 서대문홍은점</option><option value="8">뚜레쥬르 충암점</option><option value="9">재리스토스트&커피</option><option value="10">투썸플레이스 서대문홍은점</option><option value="11">양지다방</option><option value="12">GRAP</option><option value="13">멜로우문</option><option value="14">카페 만월경 남가좌점</option><option value="15">증가로커피</option><option value="16">팔공티 명지전문대점</option><option value="17">카페헤븐</option><option value="18">모두다가치 카페</option><option value="19">커퍼티</option><option value="20">아린카페</option><option value="21">봉맨션</option><option value="22">공차 명지대점</option><option value="23">프에프에케이크</option><option value="24">와플대학 명지대캠퍼스</option><option value="25">글룩베이커리</option><option value="26">투썸플레이스 명지대점</option><option value="27">메가MGC커피 서울명지초점</option><option value="28">스타벅스 명지대점</option><option value="29">카페 크레이프</option><option value="30">카공족 명지대점</option><option value="31">카페나리</option><option value="32">와다이자카야</option><option value="33">네코노키친</option><option value="34">봄비달빛아래</option><option value="35">나고야살롱</option><option value="36">베로베로</option><option value="37">명지비어</option><option value="38">오늘은한잔해</option><option value="39">실내포차123</option><option value="40">맹순이포차</option><option value="41">원주율</option><option value="42">담너머</option><option value="43">핫바비큐</option><option value="44">북가좌 거기</option><option value="45">인쌩맥주 명지대점</option><option value="46">닭발상점 명지대점</option><option value="47">역전할머니맥주 서울명지대점</option><option value="48">꼴목</option><option value="49">학창시절</option><option value="50">야키토리쿠모</option><option value="51">영이호프</option><option value="52">투다리 명지대점</option><option value="53">청수포차</option><option value="54">명지호프</option><option value="55">완숙</option><option value="56">리얼펍 명지대점</option><option value="57">정든밤</option><option value="58">손가네빈대떡</option><option value="59">어나더라운드</option><option value="60">술찾사</option><option value="61">수아레</option><option value="62">호호키친</option><option value="63">육회바른연어 명지대점</option><option value="64">투다리 하나로점</option><option value="65">동대문엽기떡볶이 명지대점</option><option value="66">신전떡볶이 명지대점</option><option value="67">우리할매떡볶이 가재울점</option><option value="68">KFC 명지대</option><option value="69">맘스터치 명지대점</option><option value="70">만두성지</option><option value="71">더김밥 명지대점</option><option value="72">맥도날드 명지대점</option><option value="73">엄마분식</option><option value="74">쏭스핫도그 가재울점</option><option value="75">엄마밥상</option><option value="76">자마버거 가재울점</option><option value="77">국수집</option><option value="78">디진다</option><option value="79">어글리김밥</option><option value="80">나의행복한돈까스</option><option value="81">명지샤브샤브</option><option value="82">명지 밥집</option><option value="83">삼정식당</option><option value="84">대명식당</option><option value="85">다올식당</option><option value="86">기린식당</option><option value="87">백련팥죽</option><option value="88">미식가</option><option value="89">정가네맛집</option><option value="90">정주보쌈</option><option value="91">큰손닭갈비&곱창 명지대점</option><option value="92">기쁨이네</option><option value="93">한술식당 명지대점</option><option value="94">만득이네 두루치기</option><option value="95">뚱구순대국</option><option value="96">대빈국수</option><option value="97">먹으면돼지</option><option value="98">황소식당</option><option value="99">감성낙곱새 서대문구점</option><option value="100">미자네맛반찬</option><option value="101">야키토리지중</option><option value="102">라라유부 명지대 본점</option><option value="103">신 부산스시</option><option value="104">타코야끼오늘</option><option value="105">왕포수산</option><option value="106">3Kg이상대광어횟집</option><option value="107">핵밥 명지대점</option><option value="108">여부초밥 명지대점</option><option value="109">육초연 명지대점</option><option value="110">만평우동 명지대점</option><option value="111">나베야 남가좌명지대점</option><option value="112">가타쯔무리</option><option value="113">활구팔구</option><option value="114">스시하나에</option><option value="115">긴자료코 명지대점</option><option value="116">소소식탁 명지대</option><option value="117">아쯔다무라</option><option value="118">나라비</option><option value="119">화전 명지대점</option><option value="120">김은수참치</option><option value="121">친신마라탕 서대문점</option><option value="122">라사천마라탕 남가좌점</option><option value="123">산동만두</option><option value="124">차푸 본점</option><option value="125">완푸</option><option value="126">춘리마라탕 명지대점</option><option value="127">탕화쿵푸마라탕 명지대점</option><option value="128">마라왕마라탕</option><option value="129">라와마라탕 명지대점</option><option value="130">미르중식</option><option value="131">왕가주방</option><option value="132">진짜루</option><option value="133">다복향마라탕 명지대점</option><option value="134">미향만두전문점</option><option value="135">세아짬뽕</option><option value="136">성연 마라탕</option><option value="137">성연양꼬치</option><option value="138">중화루</option><option value="139">궁가</option><option value="140">노모어피자</option><option value="141">빨간토마토피자 본점</option><option value="142">타코볼볼 명지대점</option><option value="143">역대급피자 남가좌점</option><option value="144">리코</option><option value="145">라온아토</option><option value="146">호짜</option><option value="147">피나치공 서대문홍은점</option><option value="148">꾸오레 베로스</option><option value="149">베트남쌀국수 포녹</option><option value="150">미분당 가좌점</option><option value="151">밀</option><option value="152">주인백 파스타</option><option value="153">얌얌샐러드</option><option value="154">슬로우캘리 명지대점</option><option value="155">본도시락 명지대점</option><option value="156">푸드박스 서대문점</option><option value="157">락희안 가좌본점</option><option value="162">아티산와규 남가좌가재울점</option><option value="163">신흥떡볶이</option><option value="164">화포식당 가재울뉴타운점</option><option value="173">베가 보쌈 명지대점</option><option value="174">쏘울푸드</option><option value="175">모래내곱창</option></select></div>
+      <div class="fg"><label>⭐ 별점</label><div class="si"><input type="radio" name="rating" id="sr5" value="5"><label for="sr5">★</label><input type="radio" name="rating" id="sr4" value="4"><label for="sr4">★</label><input type="radio" name="rating" id="sr3" value="3"><label for="sr3">★</label><input type="radio" name="rating" id="sr2" value="2"><label for="sr2">★</label><input type="radio" name="rating" id="sr1" value="1"><label for="sr1">★</label></div></div>
+      <div class="fg"><label>👤 닉네임</label><input type="text" id="rv-nick" placeholder="닉네임" maxlength="20"></div>
+      <div class="fg"><label>📝 리뷰 내용</label><textarea id="rv-txt" placeholder="맛, 가성비, 서비스 등 솔직한 후기!" maxlength="300" oninput="document.getElementById('rv-cc').textContent=this.value.length+'/300'"></textarea><div class="cc" id="rv-cc">0/300</div></div>
+      <button class="btn btp" style="width:100%" onclick="submitRv()">리뷰 등록하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 전체 리뷰 팝업 -->
+<div id="arv-popup" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pb"><div class="ph"><h3>📋 전체 리뷰</h3><button class="pclose" onclick="document.getElementById('arv-popup').classList.remove('open')">✕</button></div><div class="pbd" id="arv-body"></div></div>
+</div>
+
+<!-- 리뷰 관리 팝업 -->
+<div id="mgmt-popup" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pb" style="max-width:500px">
+    <div class="ph"><h3>📋 리뷰 관리</h3><button class="pclose" onclick="document.getElementById('mgmt-popup').classList.remove('open')">✕</button></div>
+    <div class="pbd">
+      <div style="margin-bottom:9px"><select id="mf" onchange="renderMgmt()" style="padding:6px 10px;border:1px solid var(--bd);border-radius:6px;font-size:.8rem;font-family:inherit"><option value="all">전체 가게</option><option value="1">명지전문대사회관 까페</option><option value="2">카페ING 명지전문대학교 예체능관점</option><option value="3">블루포트 명지전문대학점</option><option value="4">컴포즈커피 명지전문대점</option><option value="5">파리바게뜨 충암점</option><option value="6">메가MGC커피 명지전문대점</option><option value="7">던킨 서대문홍은점</option><option value="8">뚜레쥬르 충암점</option><option value="9">재리스토스트&커피</option><option value="10">투썸플레이스 서대문홍은점</option><option value="11">양지다방</option><option value="12">GRAP</option><option value="13">멜로우문</option><option value="14">카페 만월경 남가좌점</option><option value="15">증가로커피</option><option value="16">팔공티 명지전문대점</option><option value="17">카페헤븐</option><option value="18">모두다가치 카페</option><option value="19">커퍼티</option><option value="20">아린카페</option><option value="21">봉맨션</option><option value="22">공차 명지대점</option><option value="23">프에프에케이크</option><option value="24">와플대학 명지대캠퍼스</option><option value="25">글룩베이커리</option><option value="26">투썸플레이스 명지대점</option><option value="27">메가MGC커피 서울명지초점</option><option value="28">스타벅스 명지대점</option><option value="29">카페 크레이프</option><option value="30">카공족 명지대점</option><option value="31">카페나리</option><option value="32">와다이자카야</option><option value="33">네코노키친</option><option value="34">봄비달빛아래</option><option value="35">나고야살롱</option><option value="36">베로베로</option><option value="37">명지비어</option><option value="38">오늘은한잔해</option><option value="39">실내포차123</option><option value="40">맹순이포차</option><option value="41">원주율</option><option value="42">담너머</option><option value="43">핫바비큐</option><option value="44">북가좌 거기</option><option value="45">인쌩맥주 명지대점</option><option value="46">닭발상점 명지대점</option><option value="47">역전할머니맥주 서울명지대점</option><option value="48">꼴목</option><option value="49">학창시절</option><option value="50">야키토리쿠모</option><option value="51">영이호프</option><option value="52">투다리 명지대점</option><option value="53">청수포차</option><option value="54">명지호프</option><option value="55">완숙</option><option value="56">리얼펍 명지대점</option><option value="57">정든밤</option><option value="58">손가네빈대떡</option><option value="59">어나더라운드</option><option value="60">술찾사</option><option value="61">수아레</option><option value="62">호호키친</option><option value="63">육회바른연어 명지대점</option><option value="64">투다리 하나로점</option><option value="65">동대문엽기떡볶이 명지대점</option><option value="66">신전떡볶이 명지대점</option><option value="67">우리할매떡볶이 가재울점</option><option value="68">KFC 명지대</option><option value="69">맘스터치 명지대점</option><option value="70">만두성지</option><option value="71">더김밥 명지대점</option><option value="72">맥도날드 명지대점</option><option value="73">엄마분식</option><option value="74">쏭스핫도그 가재울점</option><option value="75">엄마밥상</option><option value="76">자마버거 가재울점</option><option value="77">국수집</option><option value="78">디진다</option><option value="79">어글리김밥</option><option value="80">나의행복한돈까스</option><option value="81">명지샤브샤브</option><option value="82">명지 밥집</option><option value="83">삼정식당</option><option value="84">대명식당</option><option value="85">다올식당</option><option value="86">기린식당</option><option value="87">백련팥죽</option><option value="88">미식가</option><option value="89">정가네맛집</option><option value="90">정주보쌈</option><option value="91">큰손닭갈비&곱창 명지대점</option><option value="92">기쁨이네</option><option value="93">한술식당 명지대점</option><option value="94">만득이네 두루치기</option><option value="95">뚱구순대국</option><option value="96">대빈국수</option><option value="97">먹으면돼지</option><option value="98">황소식당</option><option value="99">감성낙곱새 서대문구점</option><option value="100">미자네맛반찬</option><option value="101">야키토리지중</option><option value="102">라라유부 명지대 본점</option><option value="103">신 부산스시</option><option value="104">타코야끼오늘</option><option value="105">왕포수산</option><option value="106">3Kg이상대광어횟집</option><option value="107">핵밥 명지대점</option><option value="108">여부초밥 명지대점</option><option value="109">육초연 명지대점</option><option value="110">만평우동 명지대점</option><option value="111">나베야 남가좌명지대점</option><option value="112">가타쯔무리</option><option value="113">활구팔구</option><option value="114">스시하나에</option><option value="115">긴자료코 명지대점</option><option value="116">소소식탁 명지대</option><option value="117">아쯔다무라</option><option value="118">나라비</option><option value="119">화전 명지대점</option><option value="120">김은수참치</option><option value="121">친신마라탕 서대문점</option><option value="122">라사천마라탕 남가좌점</option><option value="123">산동만두</option><option value="124">차푸 본점</option><option value="125">완푸</option><option value="126">춘리마라탕 명지대점</option><option value="127">탕화쿵푸마라탕 명지대점</option><option value="128">마라왕마라탕</option><option value="129">라와마라탕 명지대점</option><option value="130">미르중식</option><option value="131">왕가주방</option><option value="132">진짜루</option><option value="133">다복향마라탕 명지대점</option><option value="134">미향만두전문점</option><option value="135">세아짬뽕</option><option value="136">성연 마라탕</option><option value="137">성연양꼬치</option><option value="138">중화루</option><option value="139">궁가</option><option value="140">노모어피자</option><option value="141">빨간토마토피자 본점</option><option value="142">타코볼볼 명지대점</option><option value="143">역대급피자 남가좌점</option><option value="144">리코</option><option value="145">라온아토</option><option value="146">호짜</option><option value="147">피나치공 서대문홍은점</option><option value="148">꾸오레 베로스</option><option value="149">베트남쌀국수 포녹</option><option value="150">미분당 가좌점</option><option value="151">밀</option><option value="152">주인백 파스타</option><option value="153">얌얌샐러드</option><option value="154">슬로우캘리 명지대점</option><option value="155">본도시락 명지대점</option><option value="156">푸드박스 서대문점</option><option value="157">락희안 가좌본점</option><option value="162">아티산와규 남가좌가재울점</option><option value="163">신흥떡볶이</option><option value="164">화포식당 가재울뉴타운점</option><option value="173">베가 보쌈 명지대점</option><option value="174">쏘울푸드</option><option value="175">모래내곱창</option></select></div>
+      <div id="mlist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 통계 팝업 -->
+<div id="stats-popup" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pb"><div class="ph"><h3>📊 리뷰 통계</h3><button class="pclose" onclick="document.getElementById('stats-popup').classList.remove('open')">✕</button></div><div class="pbd" id="stats-body"></div></div>
+</div>
+
+<!-- 카테고리 설정 팝업 -->
+<div id="cat-popup" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pb" style="max-width:500px">
+    <div class="ph" style="background:linear-gradient(135deg,#1a4a2a,#27ae60)"><h3>⚙️ 카테고리 설정</h3><button class="pclose" onclick="document.getElementById('cat-popup').classList.remove('open')">✕</button></div>
+    <div class="pbd">
+      <div class="acf">
+        <div class="acft">➕ 새 카테고리 추가</div>
+        <div class="acr">
+          <div class="fg"><label>이모지</label><input type="text" id="nci" placeholder="🍕" maxlength="4" style="text-align:center;font-size:1.3rem"></div>
+          <div class="fg" style="flex:2"><label>이름</label><input type="text" id="ncn" placeholder="예: 피자·버거" maxlength="12"></div>
+          <div class="fg"><label>색상</label><input type="color" id="ncc" value="#e74c3c" style="height:36px;padding:2px 4px;cursor:pointer"></div>
+        </div>
+        <button class="btn btp" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#1a4a2a,#27ae60)" onclick="addCat()">➕ 추가</button>
+      </div>
+      <div class="sdv"><span>현재 카테고리 목록</span></div>
+      <div class="wb">⚠️ 기본 카테고리는 삭제 불가 · 추가한 카테고리만 삭제 가능합니다.</div>
+      <div id="cat-list"></div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="openRvPopup()">✏️ 리뷰 작성</button>
+
+<script>
+const SD=[{"id":1,"name":"명지전문대사회관 까페","category":"카페","address":"서울특별시 서대문구 홍은동 356-1","lat":37.58470281306517,"lng":126.9248532931132},{"id":2,"name":"카페ING 명지전문대학교 예체능관점","category":"카페","address":"서울특별시 서대문구 홍은동 323-15","lat":37.58418801300943,"lng":126.92594571104516},{"id":3,"name":"블루포트 명지전문대학점","category":"카페","address":"서울특별시 서대문구 홍은동 356-1","lat":37.58470281306517,"lng":126.9248532931132},{"id":4,"name":"컴포즈커피 명지전문대점","category":"카페","address":"서울특별시 서대문구 홍은동 347 1층 1호","lat":37.58456419325148,"lng":126.92415213987503},{"id":5,"name":"파리바게뜨 충암점","category":"카페","address":"서울특별시 서대문구 홍은동 342-2","lat":37.58490552975198,"lng":126.92391166075004},{"id":6,"name":"메가MGC커피 명지전문대점","category":"카페","address":"서울특별시 서대문구 홍은동 342-16 1층","lat":37.58504011784198,"lng":126.92378603537152},{"id":7,"name":"던킨 서대문홍은점","category":"카페","address":"서울특별시 서대문구 홍은동 342-16 1층","lat":37.58504011784198,"lng":126.92378603537152},{"id":8,"name":"뚜레쥬르 충암점","category":"카페","address":"서울특별시 서대문구 홍은동 346-1 1층","lat":37.584525542849214,"lng":126.9236201100154},{"id":9,"name":"재리스토스트&커피","category":"카페","address":"서울특별시 서대문구 홍은동 341-10 1층 101호","lat":37.5849288076873,"lng":126.92314130112402},{"id":10,"name":"투썸플레이스 서대문홍은점","category":"카페","address":"서울특별시 서대문구 홍은동 344-2","lat":37.58466013063849,"lng":126.92349448476357},{"id":11,"name":"양지다방","category":"카페","address":"서울특별시 서대문구 남가좌동 5-205 1층 101호","lat":37.58178230136388,"lng":126.92297304341072},{"id":12,"name":"GRAP","category":"카페","address":"서울특별시 서대문구 남가좌동 3-34","lat":37.58381449228784,"lng":126.92198332080784},{"id":13,"name":"멜로우문","category":"카페","address":"서울특별시 서대문구 남가좌동 3-6 1층","lat":37.58379879448917,"lng":126.92245913452004},{"id":14,"name":"카페 만월경 남가좌점","category":"카페","address":"서울특별시 서대문구 남가좌동 3-3 1층","lat":37.58396407607566,"lng":126.92308078943816},{"id":15,"name":"증가로커피","category":"카페","address":"서울특별시 서대문구 남가좌동 8-1 1층 5호","lat":37.58373123016082,"lng":126.92338838834544},{"id":16,"name":"팔공티 명지전문대점","category":"카페","address":"서울특별시 서대문구 홍은동 367 103호","lat":37.58302144705017,"lng":126.92570434480876},{"id":17,"name":"카페헤븐","category":"카페","address":"서울특별시 서대문구 홍은동 366-3 1층","lat":37.58285998282192,"lng":126.92586414732384},{"id":18,"name":"모두다가치 카페","category":"카페","address":"서울특별시 서대문구 남가좌동 9-53 1층","lat":37.58248128707997,"lng":126.92398697120068},{"id":19,"name":"커퍼티","category":"카페","address":"서울특별시 서대문구 남가좌동 322-21 1층","lat":37.5816274194191,"lng":126.92448055423256},{"id":20,"name":"아린카페","category":"카페","address":"서울특별시 서대문구 홍은동 421-32 1층","lat":37.58179191798634,"lng":126.92494364182876},{"id":21,"name":"봉맨션","category":"카페","address":"서울특별시 서대문구 홍은동 367 2층","lat":37.58302144705017,"lng":126.92570434480876},{"id":22,"name":"공차 명지대점","category":"카페","address":"서울특별시 서대문구 남가좌동 324-35 1층","lat":37.57946223476643,"lng":126.924078182939},{"id":23,"name":"프에프에케이크","category":"카페","address":"서울특별시 서대문구 남가좌동 341-9 1층","lat":37.57779088763731,"lng":126.92328697445062},{"id":24,"name":"와플대학 명지대캠퍼스","category":"카페","address":"서울특별시 서대문구 남가좌동 343-50 1층","lat":37.57845453457208,"lng":126.92260234379326},{"id":25,"name":"글룩베이커리","category":"카페","address":"서울특별시 서대문구 남가좌동 3-33 1층","lat":37.58381510228167,"lng":126.92210790220564},{"id":26,"name":"투썸플레이스 명지대점","category":"카페","address":"서울특별시 서대문구 남가좌동 324-34 1~3층","lat":37.57954390504583,"lng":126.9241908074919},{"id":27,"name":"메가MGC커피 서울명지초점","category":"카페","address":"서울특별시 서대문구 홍은동 398-10 1층","lat":37.58192713506492,"lng":126.92680002086702},{"id":28,"name":"스타벅스 명지대점","category":"카페","address":"서울특별시 서대문구 남가좌동 50-3","lat":37.579545339665806,"lng":126.9226392215472},{"id":29,"name":"카페 크레이프","category":"카페","address":"서울특별시 서대문구 남가좌동 5-123 1층","lat":37.58212141934426,"lng":126.92227955500132},{"id":30,"name":"카공족 명지대점","category":"카페","address":"서울특별시 서대문구 홍은동 356-39 B1층","lat":37.58321879803509,"lng":126.92551028807247},{"id":31,"name":"카페나리","category":"카페","address":"서울특별시 서대문구 남가좌동 342-1","lat":37.57871431411861,"lng":126.92411791962763},{"id":32,"name":"와다이자카야","category":"술집","address":"서울특별시 서대문구 남가좌동 340-33","lat":37.57726486337355,"lng":126.92446883355194},{"id":33,"name":"네코노키친","category":"술집","address":"서울특별시 서대문구 남가좌동 324-42 지층","lat":37.57924558909844,"lng":126.92401189979248},{"id":34,"name":"봄비달빛아래","category":"술집","address":"서울특별시 서대문구 남가좌동 342-10 1층","lat":37.57830585069932,"lng":126.92353215641732},{"id":35,"name":"나고야살롱","category":"술집","address":"서울특별시 서대문구 남가좌동 326-3 1층","lat":37.57833475079157,"lng":126.92576299435063},{"id":36,"name":"베로베로","category":"술집","address":"서울특별시 서대문구 남가좌동 324-6 지하1층","lat":37.57984542200293,"lng":126.9250265657592},{"id":37,"name":"명지비어","category":"술집","address":"서울특별시 서대문구 홍은동 401-43 지하1층","lat":37.58096343112238,"lng":126.92509724684771},{"id":38,"name":"오늘은한잔해","category":"술집","address":"서울특별시 서대문구 남가좌동 341-9","lat":37.57779088763731,"lng":126.92328697445062},{"id":39,"name":"실내포차123","category":"술집","address":"서울특별시 서대문구 남가좌동 342-6","lat":37.57855158121995,"lng":126.92401724607424},{"id":40,"name":"맹순이포차","category":"술집","address":"서울특별시 서대문구 남가좌동 338-37","lat":37.57685977106353,"lng":126.92457387612052},{"id":41,"name":"원주율","category":"술집","address":"서울특별시 서대문구 남가좌동 339-31 1층","lat":37.57688945882745,"lng":126.92511724586636},{"id":42,"name":"담너머","category":"술집","address":"서울특별시 서대문구 남가좌동 5-267 지하1층","lat":37.58115945728757,"lng":126.92278531524371},{"id":43,"name":"핫바비큐","category":"술집","address":"서울특별시 서대문구 남가좌동 346-3 1층","lat":37.57669831124935,"lng":126.92288770358668},{"id":44,"name":"북가좌 거기","category":"술집","address":"서울특별시 서대문구 남가좌동 7-4 1층","lat":37.58247177655776,"lng":126.92388511220744},{"id":45,"name":"인쌩맥주 명지대점","category":"술집","address":"서울특별시 서대문구 남가좌동 7-4 1층","lat":37.58247177655776,"lng":126.92388511220744},{"id":46,"name":"닭발상점 명지대점","category":"술집","address":"서울특별시 서대문구 남가좌동 7-4","lat":37.58247177655776,"lng":126.92388511220744},{"id":47,"name":"역전할머니맥주 서울명지대점","category":"술집","address":"서울특별시 서대문구 홍은동 409-51 1층","lat":37.57968439970703,"lng":126.92527696254622},{"id":48,"name":"꼴목","category":"술집","address":"서울특별시 서대문구 홍은동 409-52 1층","lat":37.5798013493126,"lng":126.925230761957},{"id":49,"name":"학창시절","category":"술집","address":"서울특별시 서대문구 홍은동 409-37 2층","lat":37.58032427393042,"lng":126.92526071838545},{"id":50,"name":"야키토리쿠모","category":"술집","address":"서울특별시 서대문구 홍은동 409-46 2층","lat":37.58008075509206,"lng":126.92522861401774},{"id":51,"name":"영이호프","category":"술집","address":"서울특별시 서대문구 홍은동 409-47","lat":37.580215620547264,"lng":126.9251596244254},{"id":52,"name":"투다리 명지대점","category":"술집","address":"서울특별시 서대문구 남가좌동 344-21","lat":37.577943114088825,"lng":126.92308194815227},{"id":53,"name":"청수포차","category":"술집","address":"서울특별시 서대문구 남가좌동 344-17","lat":37.57815848716101,"lng":126.92288775877404},{"id":54,"name":"명지호프","category":"술집","address":"서울특별시 서대문구 남가좌동 338-1","lat":37.57713420425195,"lng":126.923552514285},{"id":55,"name":"완숙","category":"술집","address":"서울특별시 서대문구 남가좌동 325-23 2층","lat":37.57846432227253,"lng":126.9246068287069},{"id":56,"name":"리얼펍 명지대점","category":"술집","address":"서울특별시 서대문구 남가좌동 325-17 1층","lat":37.578634853280775,"lng":126.92445828844006},{"id":57,"name":"정든밤","category":"술집","address":"서울특별시 서대문구 남가좌동 325-15 1층","lat":37.57883225766472,"lng":126.92427556480952},{"id":58,"name":"손가네빈대떡","category":"술집","address":"서울특별시 서대문구 남가좌동 324-44 1층","lat":37.57908412702193,"lng":126.92417169775578},{"id":59,"name":"어나더라운드","category":"술집","address":"서울특별시 서대문구 남가좌동 325-1 지하1층","lat":37.5793773480485,"lng":126.92515474404333},{"id":60,"name":"술찾사","category":"술집","address":"서울특별시 서대문구 남가좌동 324-9 지하","lat":37.57963762443337,"lng":126.92492623534837},{"id":61,"name":"수아레","category":"술집","address":"서울특별시 서대문구 남가좌동 324-7","lat":37.57977282077647,"lng":126.9249251954821},{"id":62,"name":"호호키친","category":"술집","address":"서울특별시 서대문구 남가좌동 338-58 1층","lat":37.57680962235312,"lng":126.9235323666241},{"id":63,"name":"육회바른연어 명지대점","category":"술집","address":"서울특별시 서대문구 남가좌동 339-29 1층","lat":37.576728215660886,"lng":126.9253223344192},{"id":64,"name":"투다리 하나로점","category":"술집","address":"서울특별시 서대문구 홍은동 401-13","lat":37.58122470034671,"lng":126.92507258654447},{"id":65,"name":"동대문엽기떡볶이 명지대점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 324-35 2층","lat":37.57946223476643,"lng":126.924078182939},{"id":66,"name":"신전떡볶이 명지대점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 324-48 1층","lat":37.57908324297705,"lng":126.92399049985144},{"id":67,"name":"우리할매떡볶이 가재울점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 389 103동 114호","lat":37.57611960994638,"lng":126.91883787576444},{"id":68,"name":"KFC 명지대","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 344-1","lat":37.5782910246507,"lng":126.9223431274578},{"id":69,"name":"맘스터치 명지대점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 343-3 1-2층","lat":37.57903524715142,"lng":126.9233906293892},{"id":70,"name":"만두성지","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 343-43 1층 103호","lat":37.57869943855325,"lng":126.92291755917152},{"id":71,"name":"더김밥 명지대점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 324-38 1층","lat":37.57922114583289,"lng":126.92454437792436},{"id":72,"name":"맥도날드 명지대점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 324-3","lat":37.57993411828601,"lng":126.92473142264384},{"id":73,"name":"엄마분식","category":"분식·패스트푸드","address":"서울특별시 서대문구 북가좌동 3-43","lat":37.58296265602818,"lng":126.91921506637732},{"id":74,"name":"쏭스핫도그 가재울점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 389 상가2동 1층 112호","lat":37.57611960994638,"lng":126.91883787576444},{"id":75,"name":"엄마밥상","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 229-4","lat":37.57683475901135,"lng":126.92130115707629},{"id":76,"name":"자마버거 가재울점","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 190-57 1층","lat":37.57615566679648,"lng":126.9206722210481},{"id":77,"name":"국수집","category":"분식·패스트푸드","address":"서울특별시 서대문구 북가좌동 3-38 1층 101호","lat":37.58251144494712,"lng":126.91910531360536},{"id":78,"name":"디진다","category":"한식","address":"서울특별시 서대문구 홍은동 409-48 1층","lat":37.57993649051495,"lng":126.9252183976348},{"id":79,"name":"어글리김밥","category":"한식","address":"서울특별시 서대문구 남가좌동 388 상가동 B305호","lat":37.58027948785393,"lng":126.91979085825764},{"id":80,"name":"나의행복한돈까스","category":"한식","address":"서울특별시 서대문구 남가좌동 389 상가동 B2층 103호","lat":37.57611960994638,"lng":126.91883787576444},{"id":81,"name":"명지샤브샤브","category":"한식","address":"서울특별시 서대문구 홍은동 409-51","lat":37.57968439970703,"lng":126.92527696254622},{"id":82,"name":"명지 밥집","category":"한식","address":"서울특별시 서대문구 남가좌동 343-7 1층","lat":37.579000079762345,"lng":126.92357210510164},{"id":83,"name":"삼정식당","category":"한식","address":"서울특별시 서대문구 남가좌동 324-9","lat":37.57963762443337,"lng":126.92492623534837},{"id":84,"name":"대명식당","category":"한식","address":"서울특별시 서대문구 북가좌동 5-16","lat":37.58174277806863,"lng":126.9204250668092},{"id":85,"name":"다올식당","category":"한식","address":"서울특별시 서대문구 남가좌동 346-24","lat":37.57670069091087,"lng":126.9233746573464},{"id":86,"name":"기린식당","category":"한식","address":"서울특별시 서대문구 남가좌동 345-4","lat":37.57699679497905,"lng":126.92310057446925},{"id":87,"name":"백련팥죽","category":"한식","address":"서울특별시 서대문구 남가좌동 347-21","lat":37.5769407233402,"lng":126.92269330817328},{"id":88,"name":"미식가","category":"한식","address":"서울특별시 서대문구 남가좌동 347-22","lat":37.577057948894975,"lng":126.92270372810452},{"id":89,"name":"정가네맛집","category":"한식","address":"서울특별시 서대문구 남가좌동 344-40","lat":37.577708607716765,"lng":126.9230497822642},{"id":90,"name":"정주보쌈","category":"한식","address":"서울특별시 서대문구 남가좌동 338-41","lat":37.57645456823637,"lng":126.92465626857944},{"id":91,"name":"큰손닭갈비&곱창 명지대점","category":"한식","address":"서울특별시 서대문구 홍은동 400-4 보광빌딩","lat":37.58198323348386,"lng":126.92536122242224},{"id":92,"name":"기쁨이네","category":"한식","address":"서울특별시 서대문구 남가좌동 345-4","lat":37.57699679497905,"lng":126.92310057446925},{"id":93,"name":"한술식당 명지대점","category":"한식","address":"서울특별시 서대문구 홍은동 401-12 1층","lat":37.5813869910786,"lng":126.92508266417018},{"id":94,"name":"만득이네 두루치기","category":"한식","address":"서울특별시 서대문구 남가좌동 343-11","lat":37.57891957021487,"lng":126.9236973037483},{"id":95,"name":"뚱구순대국","category":"한식","address":"서울특별시 서대문구 북가좌동 3-31","lat":37.58161887391592,"lng":126.92089038010178},{"id":96,"name":"대빈국수","category":"한식","address":"서울특별시 서대문구 홍은동 401-43 1층","lat":37.58096343112238,"lng":126.92509724684771},{"id":97,"name":"먹으면돼지","category":"한식","address":"서울특별시 서대문구 남가좌동 343-17 1층","lat":37.57892050997804,"lng":126.92388982609056},{"id":98,"name":"황소식당","category":"한식","address":"서울특별시 서대문구 북가좌동 3-29 1층","lat":37.58178038695424,"lng":126.9207418948914},{"id":99,"name":"감성낙곱새 서대문구점","category":"한식","address":"서울특별시 서대문구 남가좌동 322-20 1층","lat":37.58154668814128,"lng":126.92456045537784},{"id":100,"name":"미자네맛반찬","category":"한식","address":"서울특별시 서대문구 남가좌2동 322-8","lat":37.58199502262032,"lng":126.9240813236391},{"id":101,"name":"야키토리지중","category":"일식","address":"서울특별시 서대문구 남가좌동 340-25 1층","lat":37.5777238684263,"lng":126.924329399504},{"id":102,"name":"라라유부 명지대 본점","category":"일식","address":"서울특별시 서대문구 홍은동 401-16 1층","lat":37.58082142714003,"lng":126.92555136113543},{"id":103,"name":"신 부산스시","category":"일식","address":"서울특별시 서대문구 남가좌동 347-13 1층","lat":37.57722770187332,"lng":126.92239664217745},{"id":104,"name":"타코야끼오늘","category":"일식","address":"서울특별시 서대문구 홍은동 421-24 1층","lat":37.58203223510543,"lng":126.92431887754272},{"id":105,"name":"왕포수산","category":"일식","address":"서울특별시 서대문구 홍은동 400-37 1,2층","lat":37.58122988061911,"lng":126.92613715503808},{"id":106,"name":"3Kg이상대광어횟집","category":"일식","address":"서울특별시 서대문구 홍은동 401-25 1층","lat":37.580965250733406,"lng":126.92547097700472},{"id":107,"name":"핵밥 명지대점","category":"일식","address":"서울특별시 서대문구 남가좌동 324-19 2층","lat":37.57985239331535,"lng":126.92460747192489},{"id":108,"name":"여부초밥 명지대점","category":"일식","address":"서울특별시 서대문구 홍은동 421-24 1층","lat":37.58203223510543,"lng":126.92431887754272},{"id":109,"name":"육초연 명지대점","category":"일식","address":"서울특별시 서대문구 남가좌동 324-8 1층","lat":37.57971022565911,"lng":126.92502760544488},{"id":110,"name":"만평우동 명지대점","category":"일식","address":"서울특별시 서대문구 남가좌동 3-2 1층 106호","lat":37.5836574099187,"lng":126.92303785213574},{"id":111,"name":"나베야 남가좌명지대점","category":"일식","address":"서울특별시 서대문구 남가좌동 388 상가동 B307호","lat":37.58027948785393,"lng":126.91979085825764},{"id":112,"name":"가타쯔무리","category":"일식","address":"서울특별시 서대문구 남가좌동 8-25","lat":37.583226718893854,"lng":126.92343758338797},{"id":113,"name":"활구팔구","category":"일식","address":"서울특별시 서대문구 홍은동 401-46 1층","lat":37.580630829233954,"lng":126.92528101286928},{"id":114,"name":"스시하나에","category":"일식","address":"서울특별시 서대문구 홍은동 421-14 2층","lat":37.58145810272486,"lng":126.92487825554194},{"id":115,"name":"긴자료코 명지대점","category":"일식","address":"서울특별시 서대문구 홍은동 401-1 1층","lat":37.581793296982326,"lng":126.92522677386226},{"id":116,"name":"소소식탁 명지대","category":"일식","address":"서울특별시 서대문구 남가좌동 3-77 1층","lat":37.58331541102696,"lng":126.92314242503764},{"id":117,"name":"아쯔다무라","category":"일식","address":"서울특별시 서대문구 남가좌동 343-14","lat":37.5786575823903,"lng":126.92357474554046},{"id":118,"name":"나라비","category":"일식","address":"서울특별시 서대문구 남가좌동 343-1","lat":37.57913527608789,"lng":126.92357106281084},{"id":119,"name":"화전 명지대점","category":"일식","address":"서울특별시 서대문구 남가좌동 324-42","lat":37.57924558909844,"lng":126.92401189979248},{"id":120,"name":"김은수참치","category":"일식","address":"서울특별시 서대문구 남가좌동 324-45 2층","lat":37.57903037993039,"lng":126.9242400634048},{"id":121,"name":"친신마라탕 서대문점","category":"중식","address":"서울특별시 서대문구 북가좌동 3-33 101호","lat":37.58231777945681,"lng":126.92004685833808},{"id":122,"name":"라사천마라탕 남가좌점","category":"중식","address":"서울특별시 서대문구 남가좌동 226-9 지하1층","lat":37.57676694456164,"lng":126.920339061835},{"id":123,"name":"산동만두","category":"중식","address":"서울특별시 서대문구 남가좌동 205-2","lat":37.57571569222726,"lng":126.92101537316404},{"id":124,"name":"차푸 본점","category":"중식","address":"서울특별시 서대문구 남가좌동 345-4","lat":37.57699679497905,"lng":126.92310057446925},{"id":125,"name":"완푸","category":"중식","address":"서울특별시 서대문구 남가좌동 325-16 1층","lat":37.57875152646464,"lng":126.92435546314776},{"id":126,"name":"춘리마라탕 명지대점","category":"중식","address":"서울특별시 서대문구 홍은동 401-40","lat":37.58106637839367,"lng":126.9258779213274},{"id":127,"name":"탕화쿵푸마라탕 명지대점","category":"중식","address":"서울특별시 서대문구 홍은동 421-28","lat":37.58194293263454,"lng":126.92448945111548},{"id":128,"name":"마라왕마라탕","category":"중식","address":"서울특별시 서대문구 홍은동 401-16 1층","lat":37.58082142714003,"lng":126.92555136113543},{"id":129,"name":"라와마라탕 명지대점","category":"중식","address":"서울특별시 서대문구 홍은동 401-15","lat":37.580792292762496,"lng":126.92512121393264},{"id":130,"name":"미르중식","category":"중식","address":"서울특별시 서대문구 홍은동 401-13 1층","lat":37.58122470034671,"lng":126.92507258654447},{"id":131,"name":"왕가주방","category":"중식","address":"서울특별시 서대문구 홍은동 401-40 1층 101호","lat":37.58106637839367,"lng":126.9258779213274},{"id":132,"name":"진짜루","category":"중식","address":"서울특별시 서대문구 남가좌동 3-111","lat":37.58324336172447,"lng":126.9231543069214},{"id":133,"name":"다복향마라탕 명지대점","category":"중식","address":"서울특별시 서대문구 홍은동 409-34 1층","lat":37.58041523181907,"lng":126.92542990162544},{"id":134,"name":"미향만두전문점","category":"중식","address":"서울특별시 서대문구 남가좌동 344-6 1층","lat":37.57811855652017,"lng":126.92209530664071},{"id":135,"name":"세아짬뽕","category":"중식","address":"서울특별시 서대문구 남가좌동 343-17 1층","lat":37.57892050997804,"lng":126.92388982609056},{"id":136,"name":"성연 마라탕","category":"중식","address":"서울특별시 서대문구 홍은동 409-47 2층","lat":37.580215620547264,"lng":126.9251596244254},{"id":137,"name":"성연양꼬치","category":"중식","address":"서울특별시 서대문구 남가좌동 343-30","lat":37.57828516865459,"lng":126.92298870755604},{"id":138,"name":"중화루","category":"중식","address":"서울특별시 서대문구 남가좌동 326-12","lat":37.57814167202994,"lng":126.9249830416499},{"id":139,"name":"궁가","category":"중식","address":"서울특별시 서대문구 남가좌동 325-1","lat":37.5793773480485,"lng":126.92515474404333},{"id":140,"name":"노모어피자","category":"양식·세계","address":"서울특별시 서대문구 남가좌동 324-1","lat":37.58009751267176,"lng":126.92496799987188},{"id":141,"name":"빨간토마토피자 본점","category":"양식·세계","address":"서울특별시 서대문구 홍은동 400-40 1층","lat":37.58148103555441,"lng":126.92588606273112},{"id":142,"name":"타코볼볼 명지대점","category":"양식·세계","address":"서울특별시 서대문구 남가좌동 324-20 2층","lat":37.57977984694469,"lng":126.92451742702544},{"id":143,"name":"역대급피자 남가좌점","category":"양식·세계","address":"서울특별시 서대문구 남가좌동 351-2 1층","lat":37.57723840418748,"lng":126.92090165767856},{"id":144,"name":"리코","category":"양식·세계","address":"서울특별시 서대문구 홍은동 401-18 2층","lat":37.58054009174688,"lng":126.92515712969556},{"id":145,"name":"라온아토","category":"양식·세계","address":"서울특별시 서대문구 남가좌동 339-8 1층","lat":37.5769025500988,"lng":126.9259551926261},{"id":146,"name":"호짜","category":"양식·세계","address":"서울특별시 서대문구 홍은동 415-52 1층","lat":37.5767026734372,"lng":126.92748559333296},{"id":147,"name":"피나치공 서대문홍은점","category":"양식·세계","address":"서울특별시 서대문구 홍은동 409-25 1층","lat":37.58008400669453,"lng":126.92589679038862},{"id":148,"name":"꾸오레 베로스","category":"양식·세계","address":"서울특별시 서대문구 홍은동 410-50","lat":37.57918098963303,"lng":126.92555263956274},{"id":149,"name":"베트남쌀국수 포녹","category":"양식·세계","address":"서울특별시 서대문구 홍은동 409-48","lat":37.57993649051495,"lng":126.9252183976348},{"id":150,"name":"미분당 가좌점","category":"양식·세계","address":"서울특별시 서대문구 남가좌동 340-32 백련빌딩 1층","lat":37.577363068603546,"lng":126.92427555208847},{"id":151,"name":"밀","category":"양식·세계","address":"서울특별시 서대문구 남가좌동 340-25 1층","lat":37.5777238684263,"lng":126.924329399504},{"id":152,"name":"주인백 파스타","category":"양식·세계","address":"서울특별시 서대문구 남가좌동 324-11","lat":37.57952039909409,"lng":126.92491581162332},{"id":153,"name":"얌얌샐러드","category":"건강·샐러드","address":"서울특별시 서대문구 홍은동 409-58 1층","lat":37.58079631619308,"lng":126.9259479484967},{"id":154,"name":"슬로우캘리 명지대점","category":"건강·샐러드","address":"서울특별시 서대문구 남가좌동 324-24 1층","lat":37.57969806652709,"lng":126.92438215183422},{"id":155,"name":"본도시락 명지대점","category":"도시락·컵밥","address":"서울특별시 서대문구 홍은동 401-28 1층","lat":37.58071238811496,"lng":126.92537099025824},{"id":156,"name":"푸드박스 서대문점","category":"도시락·컵밥","address":"서울특별시 서대문구 북가좌동 1-33 1층","lat":37.582064856785294,"lng":126.91993556293676},{"id":157,"name":"락희안 가좌본점","category":"한식","address":"서울특별시 서대문구 남가좌동 336-20 1,2층","lat":37.57609161488979,"lng":126.92416076817},{"id":162,"name":"아티산와규 남가좌가재울점","category":"한식","address":"서울특별시 서대문구 남가좌동 286-1 DMC리첸시아몰 1층 111호","lat":37.571318961826094,"lng":126.91589693942156},{"id":163,"name":"신흥떡볶이","category":"분식·패스트푸드","address":"서울특별시 서대문구 남가좌동 291-28","lat":37.56952350764309,"lng":126.9155372743519},{"id":164,"name":"화포식당 가재울뉴타운점","category":"한식","address":"서울특별시 서대문구 남가좌동 389 DMC에코자이상가 2동 109-1호","lat":37.57611960994638,"lng":126.91883787576444},{"id":173,"name":"베가 보쌈 명지대점","category":"한식","address":"서울특별시 서대문구 거북골로 33-4","lat":37.57924558909844,"lng":126.92401189979248},{"id":174,"name":"쏘울푸드","category":"한식","address":"서울특별시 서대문구 명지대2길 14 1층 103호","lat":37.581793296982326,"lng":126.92522677386226},{"id":175,"name":"모래내곱창","category":"한식","address":"서울특별시 서대문구 남가좌동 342-8","lat":37.5783965898791,"lng":126.92365603393011}];
+
+const DEFCATS=[
+  {name:'카페',icon:'☕',color:'#e67e22'},
+  {name:'한식',icon:'🥩',color:'#27ae60'},
+  {name:'술집',icon:'🍺',color:'#3498db'},
+  {name:'일식',icon:'🍣',color:'#e74c3c'},
+  {name:'중식',icon:'🥢',color:'#c0392b'},
+  {name:'분식·패스트푸드',icon:'🍗',color:'#f39c12'},
+  {name:'양식·세계',icon:'🌍',color:'#9b59b6'},
+  {name:'건강·샐러드',icon:'🥗',color:'#1abc9c'},
+  {name:'도시락·컵밥',icon:'🍱',color:'#7f8c8d'},
+];
+
+// 데이터 카테고리명을 CATS명으로 매핑 (데이터의 '술집' → CATS의 '술집' 등)
+const CM={'카페':'카페','한식':'한식','술집':'술집','일식':'일식','중식':'중식','분식·패스트푸드':'분식·패스트푸드','양식·세계':'양식·세계','건강·샐러드':'건강·샐러드','도시락·컵밥':'도시락·컵밥'};
+function nc(c){return CM[c]||c;}
+
+function loadCats(){
+  const s=localStorage.getItem('mjc_cats');
+  return s?JSON.parse(s):JSON.parse(JSON.stringify(DEFCATS));
+}
+function saveCats(c){localStorage.setItem('mjc_cats',JSON.stringify(c));}
+let CATS=loadCats();
+function gColor(n){return(CATS.find(c=>c.name===n)||{color:'#555'}).color;}
+function gIcon(n){return(CATS.find(c=>c.name===n)||{icon:'📍'}).icon;}
+
+let map,markers=[],curCat='전체',searchQ='',selId=null,isAdmin=false;
+let reviews=JSON.parse(localStorage.getItem('mjc_rv')||'[]');
+function saveRv(){localStorage.setItem('mjc_rv',JSON.stringify(reviews));}
+function avgR(id){const rs=reviews.filter(r=>r.sid===id&&!r.hidden);return rs.length?(rs.reduce((a,b)=>a+b.r,0)/rs.length).toFixed(1):null;}
+function stH(n){const f=Math.round(n);return'★'.repeat(f)+'☆'.repeat(5-f);}
+
+function mkIcon(cat,sel){
+  const color=gColor(nc(cat)),ico=gIcon(nc(cat)),sz=sel?38:28;
+  return L.divIcon({html:'<div style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+color+';display:flex;align-items:center;justify-content:center;font-size:'+(sel?16:11)+'px;border:3px solid '+(sel?'#fff':'rgba(255,255,255,.7)')+';box-shadow:0 2px 8px rgba(0,0,0,.3)">'+ico+'</div>',className:'',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+}
+
+function filtered(){
+  return SD.filter(s=>{
+    const cat=nc(s.category),mc=curCat==='전체'||cat===curCat,q=searchQ.toLowerCase();
+    return mc&&(!q||s.name.toLowerCase().includes(q)||s.address.toLowerCase().includes(q)||cat.includes(q));
+  });
+}
+
+function renderList(){
+  const el=document.getElementById('slist'),arr=filtered();
+  document.getElementById('tcnt').textContent='총 '+arr.length+'개';
+  if(!arr.length){el.innerHTML='<div class="nores">검색 결과 없음</div>';return;}
+  el.innerHTML=arr.map(s=>{
+    const cat=nc(s.category),avg=avgR(s.id),rc=reviews.filter(r=>r.sid===s.id&&!r.hidden).length;
+    return'<div class="sc'+(s.id===selId?' sel':'')+'" onclick="selStore('+s.id+')"><div class="sn">'+s.name+'</div><div class="sm"><span class="ctag" style="background:'+gColor(cat)+'">'+gIcon(cat)+' '+cat+'</span>'+(avg?'<span class="stars">'+stH(avg)+' '+avg+' ('+rc+')</span>':'<span style="color:#ccc;font-size:.66rem">리뷰없음</span>')+'</div><div class="sa">📍 '+s.address+'</div></div>';
+  }).join('');
+}
+
+function renderMarkers(){
+  markers.forEach(m=>map.removeLayer(m));markers=[];
+  filtered().forEach(s=>{const m=L.marker([s.lat,s.lng],{icon:mkIcon(s.category,s.id===selId)}).addTo(map).on('click',()=>selStore(s.id));markers.push(m);});
+}
+
+function selStore(id){
+  selId=id;const s=SD.find(x=>x.id===id);if(!s)return;
+  map.setView([s.lat,s.lng],17);renderMarkers();renderList();
+  const el=document.querySelector('.sc[onclick="selStore('+id+')"]');
+  if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const cat=nc(s.category),avg=avgR(id),rc=reviews.filter(r=>r.sid===id&&!r.hidden).length;
+  const i=filtered().findIndex(x=>x.id===id);
+  if(i>=0&&markers[i])markers[i].bindPopup('<div style="min-width:155px"><b>'+s.name+'</b><br><span style="color:'+gColor(cat)+';font-size:.76rem">'+gIcon(cat)+' '+cat+'</span><br><span style="font-size:.7rem;color:#666">'+s.address+'</span><br>'+(avg?'<span style="color:#f39c12">'+stH(avg)+' '+avg+'</span><span style="font-size:.68rem;color:#888"> ('+rc+'건)</span>':'<span style="font-size:.68rem;color:#aaa">리뷰 없음</span>')+'</div>').openPopup();
+}
+
+function initCats(){
+  document.getElementById('cscroll').innerHTML='<button class="cbtn'+(curCat==='전체'?' on':'')+'" onclick="setCat(\'전체\')">🍽️ 전체</button>'+CATS.map(c=>'<button class="cbtn'+(curCat===c.name?' on':'')+'" onclick="setCat(\''+c.name+'\')">'+c.icon+' '+c.name+'</button>').join('');
+}
+
+function setCat(c){curCat=c;initCats();renderList();renderMarkers();}
+function onSearch(q){searchQ=q;renderList();renderMarkers();}
+
+function initMap(){
+  map=L.map('map').setView([37.5847,126.9248],16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+  L.marker([37.5847,126.9248],{icon:L.divIcon({html:'<div style="width:40px;height:40px;border-radius:50%;background:#1a3a6b;display:flex;align-items:center;justify-content:center;font-size:17px;border:3px solid #f1c40f;box-shadow:0 2px 12px rgba(0,0,0,.4)">🏫</div>',className:'',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(map).bindPopup('<b>명지전문대학교</b>');
+  setTimeout(()=>map.invalidateSize(),200);
+  renderMarkers();
+}
+
+function openRvPopup(sid){
+  document.getElementById('rv-sel').value=sid||'';
+  document.getElementById('rv-nick').value='';
+  document.getElementById('rv-txt').value='';
+  document.getElementById('rv-cc').textContent='0/300';
+  document.querySelectorAll('.si input').forEach(i=>i.checked=false);
+  document.getElementById('rv-popup').classList.add('open');
+}
+function closeRvPopup(){document.getElementById('rv-popup').classList.remove('open');}
+
+function submitRv(){
+  const sid=parseInt(document.getElementById('rv-sel').value),
+        nick=document.getElementById('rv-nick').value.trim(),
+        txt=document.getElementById('rv-txt').value.trim(),
+        rEl=document.querySelector('.si input:checked'),
+        rating=rEl?parseInt(rEl.value):0;
+  if(!sid)return alert('가게를 선택해주세요.');
+  if(!nick)return alert('닉네임을 입력해주세요.');
+  if(!rating)return alert('별점을 선택해주세요.');
+  if(!txt)return alert('리뷰 내용을 입력해주세요.');
+  reviews.push({id:Date.now(),sid,nick,txt,r:rating,date:new Date().toLocaleDateString('ko-KR'),hidden:false});
+  saveRv();closeRvPopup();renderList();renderMarkers();alert('리뷰가 등록됐습니다! ⭐');
+}
+
+function openAllRv(){
+  const body=document.getElementById('arv-body'),rs=reviews.filter(r=>!r.hidden);
+  body.innerHTML=rs.length?rs.map(r=>{const s=SD.find(x=>x.id===r.sid);return'<div class="ri"><div class="rh"><span class="rn">👤 '+r.nick+'</span><span class="rd">'+r.date+'</span></div><div style="margin-bottom:3px"><b style="font-size:.79rem;color:#2c5f8a">🏪 '+(s?s.name:'?')+'</b> <span class="stars">'+stH(r.r)+' '+r.r+'</span></div><div class="rt">'+r.txt+'</div></div>';}).join(''):'<div class="nores">아직 리뷰가 없습니다. 첫 번째 리뷰를 남겨주세요! 🍽️</div>';
+  document.getElementById('arv-popup').classList.add('open');
+}
+
+function toggleAdmin(){
+  if(isAdmin){doLogout();return;}
+  document.getElementById('lov').classList.add('show');
+  document.getElementById('lid').value='';
+  document.getElementById('lpw').value='';
+  document.getElementById('lerr').classList.remove('show');
+  setTimeout(()=>document.getElementById('lid').focus(),100);
+}
+function cancelLogin(){document.getElementById('lov').classList.remove('show');}
+
+function doLogin(){
+  if(document.getElementById('lid').value==='mjc_admin'&&document.getElementById('lpw').value==='mjc2025!'){
+    isAdmin=true;
+    document.getElementById('lov').classList.remove('show');
+    document.getElementById('abar').classList.add('show');
+    document.getElementById('atoggle').classList.add('admin-on');
+    document.getElementById('atoggle').textContent='🔓 관리자 ON';
+    sessionStorage.setItem('mjc_ok','1');
+    setTimeout(()=>map.invalidateSize(),100);
+  }else{
+    document.getElementById('lerr').classList.add('show');
+  }
+}
+
+function doLogout(){
+  isAdmin=false;
+  document.getElementById('abar').classList.remove('show');
+  document.getElementById('atoggle').classList.remove('admin-on');
+  document.getElementById('atoggle').textContent='🔐 관리자';
+  sessionStorage.removeItem('mjc_ok');
+  setTimeout(()=>map.invalidateSize(),100);
+}
+
+function openMgmt(){renderMgmt();document.getElementById('mgmt-popup').classList.add('open');}
+function renderMgmt(){
+  const fv=document.getElementById('mf').value,
+        rs=fv==='all'?reviews:reviews.filter(r=>r.sid===parseInt(fv)),
+        el=document.getElementById('mlist');
+  if(!rs.length){el.innerHTML='<div class="nores">리뷰가 없습니다.</div>';return;}
+  el.innerHTML=rs.map(r=>{
+    const s=SD.find(x=>x.id===r.sid);
+    return'<div class="rai'+(r.hidden?' hid':'')+'"><div class="rh"><span class="rn">👤 '+r.nick+(r.hidden?' <span style="color:#e74c3c;font-size:.68rem">[숨김]</span>':'')+' </span><span class="rd">'+r.date+'</span></div><div style="font-size:.78rem;margin-bottom:2px"><b style="color:#2c5f8a">🏪 '+(s?s.name:'?')+'</b> <span class="stars">'+stH(r.r)+' '+r.r+'</span></div><div class="rt">'+r.txt+'</div><div class="ract"><button class="hb'+(r.hidden?' un':'')+'" onclick="tgHide('+r.id+')">'+(r.hidden?'👁 공개':'🙈 숨김')+'</button><button class="db" onclick="delRv('+r.id+')">🗑 삭제</button></div></div>';
+  }).join('');
+}
+
+function tgHide(id){const r=reviews.find(x=>x.id===id);if(r)r.hidden=!r.hidden;saveRv();renderMgmt();renderList();renderMarkers();}
+function delRv(id){if(!confirm('삭제할까요?'))return;reviews=reviews.filter(x=>x.id!==id);saveRv();renderMgmt();renderList();renderMarkers();}
+function delHidden(){if(confirm('숨김 리뷰 전체 삭제?')){reviews=reviews.filter(r=>!r.hidden);saveRv();renderList();renderMarkers();alert('완료');}}
+function delAll(){if(confirm('모든 리뷰를 삭제합니까?')){reviews=[];saveRv();renderList();renderMarkers();alert('완료');}}
+
+function openStats(){
+  const vis=reviews.filter(r=>!r.hidden),
+        avg=vis.length?(vis.reduce((a,b)=>a+b.r,0)/vis.length).toFixed(1):'-',
+        catS={};
+  SD.forEach(s=>{
+    const cat=nc(s.category),rs=reviews.filter(r=>r.sid===s.id&&!r.hidden);
+    if(!catS[cat])catS[cat]={cnt:0,sum:0};
+    catS[cat].cnt+=rs.length;catS[cat].sum+=rs.reduce((a,b)=>a+b.r,0);
+  });
+  const top=[...SD].map(s=>{
+    const rs=reviews.filter(r=>r.sid===s.id&&!r.hidden);
+    return{name:s.name,rc:rs.length,avg:rs.length?(rs.reduce((a,b)=>a+b.r,0)/rs.length).toFixed(1):null};
+  }).filter(s=>s.rc>0).sort((a,b)=>b.avg-a.avg).slice(0,5);
+  document.getElementById('stats-body').innerHTML=
+    '<div class="sgrid"><div class="sc2"><div class="num">'+reviews.length+'</div><div class="lbl">전체 리뷰</div></div><div class="sc2"><div class="num">'+vis.length+'</div><div class="lbl">공개 리뷰</div></div><div class="sc2"><div class="num">'+avg+'</div><div class="lbl">평균 별점</div></div><div class="sc2"><div class="num">'+(reviews.length-vis.length)+'</div><div class="lbl">숨김 리뷰</div></div></div>'+
+    '<h4 style="margin-bottom:7px;font-size:.86rem">📈 카테고리별</h4>'+
+    Object.entries(catS).map(([c,v])=>'<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:.78rem"><span>'+gIcon(c)+' '+c+'</span><span>'+v.cnt+'건 / '+(v.cnt?(v.sum/v.cnt).toFixed(1):'-')+'⭐</span></div>').join('')+
+    (top.length?'<h4 style="margin:10px 0 7px;font-size:.86rem">🏆 TOP 5</h4>'+top.map((s,i)=>'<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:.78rem"><span>'+['🥇','🥈','🥉','4️⃣','5️⃣'][i]+' '+s.name+'</span><span class="stars">'+s.avg+'⭐ ('+s.rc+'건)</span></div>').join(''):'');
+  document.getElementById('stats-popup').classList.add('open');
+}
+
+function exportCSV(){
+  const rows=[['리뷰ID','가게명','카테고리','닉네임','별점','내용','날짜','숨김']];
+  reviews.forEach(r=>{const s=SD.find(x=>x.id===r.sid);rows.push([r.id,s?s.name:'',nc(s?s.category:''),r.nick,r.r,r.txt,r.date,r.hidden?'Y':'N']);});
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='mjc_reviews_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+
+// ===== 카테고리 설정 (추가 + 삭제) =====
+function openCatSettings(){renderCatList();document.getElementById('cat-popup').classList.add('open');}
+
+function renderCatList(){
+  const el=document.getElementById('cat-list');
+  if(!CATS.length){el.innerHTML='<div class="nores" style="padding:14px">카테고리가 없습니다.</div>';return;}
+  el.innerHTML=CATS.map((c,i)=>{
+    const cnt=SD.filter(s=>nc(s.category)===c.name).length;
+    const isDef=DEFCATS.some(d=>d.name===c.name);
+    const btnHtml=isDef
+      ?'<button class="cdb" disabled title="기본 카테고리는 삭제할 수 없습니다">🔒 기본</button>'
+      :'<button class="cdb" onclick="deleteCat('+i+')" title="이 카테고리 삭제">🗑 삭제</button>';
+    return '<div class="csi">'+
+      '<div class="cpv" style="background:'+c.color+'">'+c.icon+'</div>'+
+      '<div class="cif">'+
+        '<div class="cin">'+c.icon+' '+c.name+'</div>'+
+        '<div class="cim"><span class="ccb">가게 '+cnt+'개</span>'+
+          (isDef?' <span style="font-size:.68rem;color:#aaa;margin-left:4px">기본</span>':' <span style="font-size:.68rem;color:#27ae60;margin-left:4px">추가됨</span>')+
+        '</div>'+
+      '</div>'+
+      btnHtml+
+    '</div>';
+  }).join('');
+}
+
+function addCat(){
+  const icon=document.getElementById('nci').value.trim(),
+        name=document.getElementById('ncn').value.trim(),
+        color=document.getElementById('ncc').value;
+  if(!icon)return alert('이모지를 입력해주세요.');
+  if(!name)return alert('카테고리 이름을 입력해주세요.');
+  if(CATS.some(c=>c.name===name))return alert('이미 존재하는 이름입니다.');
+  CATS.push({name,icon,color});
+  saveCats(CATS);
+  document.getElementById('nci').value='';
+  document.getElementById('ncn').value='';
+  renderCatList();initCats();renderList();renderMarkers();
+  alert('✅ "'+name+'" 카테고리가 추가됐습니다!');
+}
+
+function deleteCat(i){
+  const cat=CATS[i];
+  if(!cat)return;
+  if(DEFCATS.some(d=>d.name===cat.name)){
+    alert('기본 카테고리는 삭제할 수 없습니다.');return;
+  }
+  const cnt=SD.filter(s=>nc(s.category)===cat.name).length;
+  if(!confirm('"'+cat.name+'" 카테고리를 삭제할까요?\n(가게 '+cnt+'개는 미분류로 표시됩니다)'))return;
+  CATS.splice(i,1);
+  saveCats(CATS);
+  if(curCat===cat.name)curCat='전체';
+  renderCatList();initCats();renderList();renderMarkers();
+  // 삭제 완료 알림
+  setTimeout(()=>alert('✅ "'+cat.name+'" 카테고리가 삭제됐습니다.'),50);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  if(sessionStorage.getItem('mjc_ok')==='1'){
+    isAdmin=true;
+    document.getElementById('abar').classList.add('show');
+    document.getElementById('atoggle').classList.add('admin-on');
+    document.getElementById('atoggle').textContent='🔓 관리자 ON';
+  }
+  initMap();initCats();renderList();
+  window.addEventListener('resize',()=>map.invalidateSize());
+});
+</script>
+</body>
+
+<!-- ====================================================
+     시각장애인 음성 지원 서비스 (Voice Accessibility)
+     명지전문대 맛집 지도용 - Web Speech API 기반
+     삽입 위치: </body> 태그 바로 위
+==================================================== -->
+
+<style id="accessibility-styles">
+/* ── 접근성 툴바 ── */
+#a11y-toolbar {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+#a11y-toggle-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #1a6fdf;
+  color: #fff;
+  border: none;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+#a11y-toggle-btn:hover { background: #1558b0; }
+#a11y-toggle-btn[aria-pressed="true"] { background: #e63939; }
+
+#a11y-panel {
+  background: #fff;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 6px 32px rgba(0,0,0,0.22);
+  min-width: 240px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  border: 2px solid #1a6fdf;
+}
+#a11y-panel.open { display: flex; }
+
+#a11y-panel h3 {
+  margin: 0 0 6px 0;
+  font-size: 15px;
+  color: #1a3a6a;
+  font-weight: 700;
+  border-bottom: 1px solid #e0e8f8;
+  padding-bottom: 8px;
+}
+
+.a11y-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.a11y-label {
+  font-size: 13px;
+  color: #333;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.a11y-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #1a6fdf;
+  background: #f0f5ff;
+  color: #1a6fdf;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.a11y-btn:hover, .a11y-btn.active {
+  background: #1a6fdf; color: #fff;
+}
+.a11y-btn.danger { border-color: #e63939; color: #e63939; background: #fff5f5; }
+.a11y-btn.danger:hover { background: #e63939; color: #fff; }
+
+.a11y-slider-wrap {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+}
+.a11y-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 4px;
+  background: #c9d9f5;
+  outline: none;
+}
+.a11y-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #1a6fdf;
+  cursor: pointer;
+}
+.a11y-slider-val { font-size: 12px; color: #666; min-width: 28px; text-align: right; }
+
+/* 음성 읽기 중 하이라이트 */
+.a11y-speaking {
+  outline: 3px solid #f5a623 !important;
+  outline-offset: 3px;
+  transition: outline 0.2s;
+}
+
+/* 스크린리더 전용 텍스트 */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ARIA live region */
+#a11y-live {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px; height: 1px;
+  overflow: hidden;
+}
+
+/* 고대비 모드 */
+body.high-contrast {
+  filter: contrast(1.6) !important;
+}
+
+/* 키보드 포커스 강화 */
+body.a11y-mode *:focus {
+  outline: 3px solid #f5a623 !important;
+  outline-offset: 2px;
+}
+
+/* 음성 상태 인디케이터 */
+#a11y-status-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: #1a3a6a;
+  color: #fff;
+  font-size: 14px;
+  padding: 8px 20px;
+  z-index: 99998;
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+#a11y-status-bar.visible { display: flex; }
+#a11y-status-bar .pulse {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #f5a623;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(1.3); }
+}
+#a11y-status-bar button {
+  margin-left: auto;
+  background: none; border: 1.5px solid #fff;
+  color: #fff; border-radius: 6px;
+  padding: 2px 12px; cursor: pointer; font-size: 13px;
+}
+
+/* 글자 크기 확대 */
+body.font-lg { font-size: 118% !important; }
+body.font-xl { font-size: 136% !important; }
+
+/* ── 공유 버튼 ── */
+#a11y-share-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #17a35e;
+  color: #fff;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+  margin-top: 0;
+}
+#a11y-share-btn:hover { background: #12844c; }
+
+#a11y-share-toast {
+  position: fixed;
+  bottom: 110px;
+  left: 24px;
+  background: #1a3a6a;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  display: none;
+  z-index: 99999;
+  animation: fadeInUp 0.3s ease;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+</style>
+
+<!-- ARIA 라이브 리전 -->
+<div id="a11y-live" aria-live="assertive" aria-atomic="true" role="status"></div>
+
+<!-- 음성 읽기 중 상태바 -->
+<div id="a11y-status-bar" role="status" aria-live="polite">
+  <span class="pulse"></span>
+  <span id="a11y-status-text">🔊 음성 안내 중...</span>
+  <button onclick="a11y.stopSpeaking()" aria-label="음성 중지">■ 정지</button>
+</div>
+
+<!-- 접근성 툴바 -->
+<div id="a11y-toolbar" role="complementary" aria-label="접근성 도구">
+  <div id="a11y-panel" role="dialog" aria-label="시각장애인 음성 지원 설정" aria-modal="false">
+    <h3>♿ 음성 지원 서비스</h3>
+
+    <div class="a11y-row">
+      <span class="a11y-label">🔊 음성 안내</span>
+      <button class="a11y-btn" id="btn-voice-mode" aria-pressed="false"
+              onclick="a11y.toggleVoiceMode()" aria-label="음성 안내 모드 켜기/끄기">
+        OFF
+      </button>
+    </div>
+
+    <div class="a11y-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+      <span class="a11y-label">🎚 읽기 속도</span>
+      <div class="a11y-slider-wrap">
+        <span style="font-size:12px;">느리게</span>
+        <input class="a11y-slider" type="range" id="slider-rate"
+               min="0.5" max="2" step="0.1" value="0.95"
+               aria-label="음성 읽기 속도 조절"
+               oninput="a11y.setRate(this.value)">
+        <span style="font-size:12px;">빠르게</span>
+        <span class="a11y-slider-val" id="val-rate">0.95</span>
+      </div>
+    </div>
+
+    <div class="a11y-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
+      <span class="a11y-label">🔈 볼륨</span>
+      <div class="a11y-slider-wrap">
+        <span style="font-size:12px;">작게</span>
+        <input class="a11y-slider" type="range" id="slider-vol"
+               min="0.1" max="1" step="0.1" value="1"
+               aria-label="음성 볼륨 조절"
+               oninput="a11y.setVolume(this.value)">
+        <span style="font-size:12px;">크게</span>
+        <span class="a11y-slider-val" id="val-vol">1.0</span>
+      </div>
+    </div>
+
+    <div class="a11y-row">
+      <span class="a11y-label">🔤 글자 크기</span>
+      <div style="display:flex; gap:6px;">
+        <button class="a11y-btn" onclick="a11y.setFontSize('normal')" aria-label="기본 글자 크기">가</button>
+        <button class="a11y-btn" onclick="a11y.setFontSize('lg')" aria-label="큰 글자">가+</button>
+        <button class="a11y-btn" onclick="a11y.setFontSize('xl')" aria-label="매우 큰 글자">가++</button>
+      </div>
+    </div>
+
+    <div class="a11y-row">
+      <span class="a11y-label">🌑 고대비 모드</span>
+      <button class="a11y-btn" id="btn-contrast" aria-pressed="false"
+              onclick="a11y.toggleContrast()" aria-label="고대비 모드 켜기/끄기">
+        OFF
+      </button>
+    </div>
+
+    <div class="a11y-row">
+      <span class="a11y-label">⌨ 단축키 안내</span>
+      <button class="a11y-btn" onclick="a11y.readShortcuts()" aria-label="키보드 단축키 음성 안내">
+        듣기
+      </button>
+    </div>
+
+    <div style="font-size:11px; color:#888; margin-top:4px; line-height:1.6;">
+      단축키: <b>V</b> 음성ON/OFF · <b>Space</b> 정지 · <b>R</b> 재읽기<br>
+      <b>+/-</b> 글자크기 · <b>C</b> 고대비
+    </div>
+  </div>
+
+  <button id="a11y-toggle-btn" aria-label="접근성 메뉴 열기/닫기" aria-pressed="false"
+          aria-expanded="false" aria-controls="a11y-panel"
+          onclick="a11y.togglePanel()">
+    ♿
+  </button>
+
+  <button id="a11y-share-btn" aria-label="현재 페이지 링크 공유"
+          onclick="a11y.shareSite()">
+    🔗
+  </button>
+</div>
+
+<div id="a11y-share-toast">✅ 링크가 복사됐습니다!</div>
+
+<script id="accessibility-script">
+/* ============================================================
+   명지전문대 맛집지도 - 시각장애인 음성 지원 서비스
+   Web Speech API (SpeechSynthesis) 기반 한국어 TTS
+   ============================================================ */
+const a11y = (() => {
+  let voiceMode = false;
+  let rate = 0.95, vol = 1.0;
+  let currentUtterance = null;
+  let koVoice = null;
+  let lastSpokenEl = null;
+
+  /* ── 초기화 ── */
+  function init() {
+    loadKoreanVoice();
+    injectARIA();
+    bindMapEvents();
+    bindPanelEvents();
+    bindKeyboard();
+    console.log('[A11Y] 음성 지원 서비스 초기화 완료');
+  }
+
+  /* ── 한국어 음성 로드 ── */
+  function loadKoreanVoice() {
+    const tryLoad = () => {
+      const voices = speechSynthesis.getVoices();
+      koVoice = voices.find(v => v.lang === 'ko-KR' && v.localService)
+             || voices.find(v => v.lang === 'ko-KR')
+             || voices.find(v => v.lang.startsWith('ko'))
+             || null;
+    };
+    tryLoad();
+    if (window.speechSynthesis) {
+      speechSynthesis.onvoiceschanged = tryLoad;
+    }
+  }
+
+  /* ── 음성 출력 핵심 함수 ── */
+  function speak(text, highlightEl) {
+    if (!window.speechSynthesis) {
+      alert('이 브라우저는 음성 합성을 지원하지 않습니다.\nChrome 또는 Edge를 사용해 주세요.');
+      return;
+    }
+    stopSpeaking();
+    if (lastSpokenEl) lastSpokenEl.classList.remove('a11y-speaking');
+
+    // ARIA live 업데이트
+    const live = document.getElementById('a11y-live');
+    if (live) { live.textContent = ''; setTimeout(() => { live.textContent = text; }, 50); }
+
+    // 상태바 표시
+    const bar  = document.getElementById('a11y-status-bar');
+    const stat = document.getElementById('a11y-status-text');
+    if (bar) { bar.classList.add('visible'); }
+    if (stat) { stat.textContent = '🔊 ' + (text.length > 30 ? text.slice(0,30)+'…' : text); }
+
+    // 하이라이트
+    if (highlightEl) {
+      highlightEl.classList.add('a11y-speaking');
+      lastSpokenEl = highlightEl;
+    }
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang   = 'ko-KR';
+    utter.rate   = rate;
+    utter.volume = vol;
+    if (koVoice) utter.voice = koVoice;
+
+    utter.onend = () => {
+      if (bar) bar.classList.remove('visible');
+      if (lastSpokenEl) { lastSpokenEl.classList.remove('a11y-speaking'); lastSpokenEl = null; }
+    };
+    utter.onerror = () => {
+      if (bar) bar.classList.remove('visible');
+    };
+
+    currentUtterance = utter;
+    speechSynthesis.speak(utter);
+  }
+
+  function stopSpeaking() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    const bar = document.getElementById('a11y-status-bar');
+    if (bar) bar.classList.remove('visible');
+    if (lastSpokenEl) { lastSpokenEl.classList.remove('a11y-speaking'); lastSpokenEl = null; }
+  }
+
+  /* ── ARIA 속성 자동 주입 ── */
+  function injectARIA() {
+    document.querySelectorAll('button:not([aria-label])').forEach(btn => {
+      const t = btn.textContent.trim();
+      if (t) btn.setAttribute('aria-label', t);
+    });
+    document.querySelectorAll('input[type="text"]:not([aria-label])').forEach(inp => {
+      const ph = inp.placeholder;
+      if (ph) inp.setAttribute('aria-label', ph);
+    });
+    const map = document.getElementById('map') || document.querySelector('.leaflet-container');
+    if (map) {
+      map.setAttribute('role', 'application');
+      map.setAttribute('aria-label', '명지전문대 주변 맛집 지도. 마커를 클릭하면 가게 정보를 음성으로 안내합니다.');
+    }
+  }
+
+  /* ── 지도 마커 / 팝업 이벤트 감지 ── */
+  function bindMapEvents() {
+    // Leaflet 팝업 열릴 때 감지 (MutationObserver)
+    const mapContainer = document.getElementById('map') || document.body;
+    const observer = new MutationObserver(mutations => {
+      if (!voiceMode) return;
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (!node.classList) continue;
+
+          // Leaflet 팝업
+          if (node.classList.contains('leaflet-popup') ||
+              node.querySelector?.('.leaflet-popup-content')) {
+            const popup = node.querySelector?.('.leaflet-popup-content') || node;
+            const text  = popup?.textContent?.trim() || '';
+            if (text) {
+              setTimeout(() => speak(cleanText(text), node), 200);
+            }
+          }
+
+          // 리뷰 패널 / 모달
+          if (node.id === 'review-modal' || node.classList.contains('review-list') ||
+              node.id?.includes('review') || node.id?.includes('modal')) {
+            const t = extractReviewText(node);
+            if (t) setTimeout(() => speak(t, node), 300);
+          }
+        }
+      }
+    });
+    observer.observe(mapContainer, { childList: true, subtree: true });
+
+    // 기존 클릭 이벤트 감청 (이벤트 캡처)
+    document.addEventListener('click', (e) => {
+      if (!voiceMode) return;
+      const t = e.target;
+
+      // 가게 선택 드롭다운
+      if (t.tagName === 'OPTION' && t.closest('select')) {
+        const val = t.textContent.trim();
+        if (val && val !== '-- 선택하세요 --') {
+          speak(val + ' 가게를 선택하셨습니다.', t);
+        }
+        return;
+      }
+
+      // 별점 클릭
+      if (t.closest?.('[class*="star"]') || t.textContent?.includes('★')) {
+        const stars = t.textContent.trim().match(/★+/)?.[0]?.length || 0;
+        if (stars) speak(`별점 ${stars}점 선택`, t);
+        return;
+      }
+
+      // 버튼 클릭 안내
+      const btn = t.closest('button, .btn, [role="button"]');
+      if (btn) {
+        const label = btn.getAttribute('aria-label')
+                   || btn.textContent.trim().replace(/\s+/g,' ');
+        const skip = ['♿','■','정지','a11y'];
+        if (label && !skip.some(s => label.includes(s)) && label.length < 50) {
+          speak(label + ' 버튼', btn);
+        }
+      }
+    }, true);
+
+    // select 변경 감지
+    document.addEventListener('change', (e) => {
+      if (!voiceMode) return;
+      if (e.target.tagName === 'SELECT') {
+        const selected = e.target.options[e.target.selectedIndex];
+        if (selected?.text) speak(selected.text + ' 선택됨', e.target);
+      }
+    }, true);
+  }
+
+  /* ── 리뷰 패널 텍스트 추출 ── */
+  function extractReviewText(node) {
+    const name   = node.querySelector?.('[class*="store-name"], h2, h3, .title');
+    const rating = node.querySelector?.('[class*="rating"], [class*="star"]');
+    const items  = node.querySelectorAll?.('[class*="review-item"], li, .review');
+    let msg = '';
+    if (name?.textContent) msg += name.textContent.trim() + '. ';
+    if (rating?.textContent) msg += '평점 ' + rating.textContent.trim() + '. ';
+    if (items?.length) {
+      msg += `리뷰 ${items.length}개. `;
+      const first = items[0]?.textContent?.trim();
+      if (first) msg += '첫 번째 리뷰: ' + cleanText(first).slice(0, 80);
+    }
+    return msg || cleanText(node.textContent?.slice(0,120) || '');
+  }
+
+  /* ── 패널 내 상호작용 감시 ── */
+  function bindPanelEvents() {
+    // 전체 리뷰 패널 열릴 때
+    const reviewBtn = document.querySelector('[onclick*="review"], #review-btn, .review-btn');
+    // 동적으로 추가되는 패널들 감시
+    const bodyObserver = new MutationObserver(mutations => {
+      if (!voiceMode) return;
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (!node.nodeType || node.nodeType !== 1) continue;
+          // 통계 패널
+          if (node.id === 'stats-modal' || node.id?.includes('stat')) {
+            speak('통계 패널이 열렸습니다. ' + cleanText(node.textContent?.slice(0,100)), node);
+          }
+        }
+      }
+    });
+    bodyObserver.observe(document.body, { childList: true, subtree: false });
+  }
+
+  /* ── 키보드 단축키 ── */
+  function bindKeyboard() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      switch(e.key.toLowerCase()) {
+        case 'v': toggleVoiceMode(); e.preventDefault(); break;
+        case ' ':
+          if (voiceMode) { stopSpeaking(); e.preventDefault(); } break;
+        case 'r':
+          if (voiceMode && currentUtterance) {
+            speak(currentUtterance.text);
+            e.preventDefault();
+          }
+          break;
+        case '+': case '=':
+          const cur = document.body.classList.contains('font-xl') ? 'xl'
+                    : document.body.classList.contains('font-lg') ? 'xl' : 'lg';
+          setFontSize(cur); e.preventDefault(); break;
+        case '-':
+          const cur2 = document.body.classList.contains('font-xl') ? 'lg' : 'normal';
+          setFontSize(cur2); e.preventDefault(); break;
+        case 'c': toggleContrast(); e.preventDefault(); break;
+      }
+    });
+  }
+
+  /* ── 유틸: 텍스트 정리 ── */
+  function cleanText(t) {
+    return t.replace(/\s+/g,' ')
+            .replace(/[✕✏️📋📊⚙️🔐🚪📥🗑⚠️🏪⭐👤📝]/g, '')
+            .trim();
+  }
+
+  /* ── 공개 API ── */
+  function togglePanel() {
+    const panel = document.getElementById('a11y-panel');
+    const btn   = document.getElementById('a11y-toggle-btn');
+    const open  = panel.classList.toggle('open');
+    btn.setAttribute('aria-pressed', open);
+    btn.setAttribute('aria-expanded', open);
+    if (open && voiceMode) speak('접근성 설정 패널이 열렸습니다.');
+  }
+
+  function toggleVoiceMode() {
+    voiceMode = !voiceMode;
+    const btn = document.getElementById('btn-voice-mode');
+    if (btn) { btn.textContent = voiceMode ? 'ON' : 'OFF'; btn.classList.toggle('active', voiceMode); btn.setAttribute('aria-pressed', voiceMode); }
+    document.body.classList.toggle('a11y-mode', voiceMode);
+    speak(voiceMode ? '음성 안내 서비스가 켜졌습니다. 지도의 가게를 클릭하거나 메뉴를 선택하면 내용을 읽어드립니다.'
+                    : '음성 안내 서비스가 꺼졌습니다.');
+  }
+
+  function setRate(v) {
+    rate = parseFloat(v);
+    const el = document.getElementById('val-rate');
+    if (el) el.textContent = rate.toFixed(2);
+    if (voiceMode) speak('읽기 속도 ' + rate.toFixed(1) + ' 배속');
+  }
+
+  function setVolume(v) {
+    vol = parseFloat(v);
+    const el = document.getElementById('val-vol');
+    if (el) el.textContent = vol.toFixed(1);
+    if (voiceMode) speak('볼륨 ' + Math.round(vol*100) + ' 퍼센트');
+  }
+
+  function setFontSize(size) {
+    document.body.classList.remove('font-lg','font-xl');
+    if (size === 'lg') document.body.classList.add('font-lg');
+    if (size === 'xl') document.body.classList.add('font-xl');
+    const label = size === 'xl' ? '매우 크게' : size === 'lg' ? '크게' : '기본';
+    if (voiceMode) speak('글자 크기 ' + label);
+  }
+
+  function toggleContrast() {
+    const on = document.body.classList.toggle('high-contrast');
+    const btn = document.getElementById('btn-contrast');
+    if (btn) { btn.textContent = on ? 'ON' : 'OFF'; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', on); }
+    if (voiceMode) speak('고대비 모드 ' + (on ? '켜짐' : '꺼짐'));
+  }
+
+  function readShortcuts() {
+    speak('키보드 단축키 안내. V키: 음성 켜기 끄기. 스페이스바: 음성 정지. R키: 다시 읽기. 더하기 키: 글자 크게. 빼기 키: 글자 작게. C키: 고대비 모드.');
+  }
+
+
+  /* ── 사이트 공유 ── */
+  function shareSite() {
+    const url = location.href;
+
+    // 1) Web Share API (모바일 브라우저)
+    if (navigator.share) {
+      navigator.share({
+        title: '명지전문대 맛집 지도',
+        text: '명지전문대 주변 맛집 지도를 확인해보세요!',
+        url: url
+      }).then(() => {
+        if (voiceMode) speak('공유 창이 열렸습니다.');
+      }).catch(() => {});
+      return;
+    }
+
+    // 2) 클립보드 복사 (데스크탑)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showShareToast();
+        if (voiceMode) speak('링크가 복사됐습니다. 원하는 곳에 붙여넣기 하세요.');
+      }).catch(() => fallbackCopy(url));
+    } else {
+      fallbackCopy(url);
+    }
+  }
+
+  function fallbackCopy(url) {
+    const el = document.createElement('textarea');
+    el.value = url;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.select();
+    try {
+      document.execCommand('copy');
+      showShareToast();
+      if (voiceMode) speak('링크가 복사됐습니다.');
+    } catch(e) {
+      prompt('아래 링크를 복사하세요:', url);
+    }
+    document.body.removeChild(el);
+  }
+
+  function showShareToast() {
+    const toast = document.getElementById('a11y-share-toast');
+    if (!toast) return;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2800);
+  }
+
+  /* ── 외부 공개용 ── */
+  return { init, speak, stopSpeaking, togglePanel, toggleVoiceMode, setRate, setVolume, setFontSize, toggleContrast, readShortcuts, shareSite };
+})();
+
+// DOM 준비 완료 후 초기화
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', a11y.init);
+} else {
+  a11y.init();
+}
+</script>
+
+</html>
